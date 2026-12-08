@@ -12,14 +12,17 @@ const db = mysql2_1.default.createConnection({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
+    // Otomatis pakai SSL jika terhubung ke Aiven, dan bypass verifikasi file
     ssl: process.env.DB_HOST?.includes("aivencloud.com")
         ? { rejectUnauthorized: false }
         : undefined,
 });
 db.connect((err) => {
-    if (err)
+    if (err) {
         console.error("Koneksi Gagal:", err);
-    else
+    }
+    else {
         console.log(`Berhasil terhubung ke database: ${process.env.DB_NAME}`);
+    }
 });
 exports.default = db;
