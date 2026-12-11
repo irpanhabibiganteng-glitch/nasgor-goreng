@@ -1,22 +1,26 @@
 import { Request, Response } from 'express';
-import db from '../config/db';
+import pool from '../config/db';
 
-export const createMenu = (req: Request, res: Response) => {
+export const createMenu = async (req: Request, res: Response) => {
   const { nama_menu, harga, deskripsi } = req.body;
   if (!req.file) return res.status(422).json({ message: 'Gambar wajib diupload' });
 
-  const gambar_url = req.file.path; 
-  db.query('INSERT INTO menu (nama_menu, harga, deskripsi, gambar_url) VALUES (?, ?, ?, ?)', 
-    [nama_menu, harga, deskripsi, gambar_url], 
-    (err) => {
-      if (err) return res.status(500).json({ message: err.message });
-      res.status(201).json({ status: 'success', message: 'Menu ditambahkan' });
-  });
+  try {
+    const gambar_url = req.file.path;
+    await pool.query('INSERT INTO menu (nama_menu, harga, deskripsi, gambar_url) VALUES (?, ?, ?, ?)', 
+      [nama_menu, harga, deskripsi, gambar_url]);
+    
+    res.status(201).json({ status: 'success', message: 'Menu ditambahkan' });
+  } catch (err: any) {
+    res.status(500).json({ message: err.message });
+  }
 };
 
-export const getAllMenu = (req: Request, res: Response) => {
-  db.query('SELECT * FROM menu ORDER BY id DESC', (err, results) => {
-    if (err) return res.status(500).json({ message: err.message });
+export const getAllMenu = async (req: Request, res: Response) => {
+  try {
+    const [results] = await pool.query('SELECT * FROM menu ORDER BY id DESC');
     res.status(200).json({ status: 'success', data: results });
-  });
+  } catch (err: any) {
+    res.status(500).json({ message: err.message });
+  }
 };
